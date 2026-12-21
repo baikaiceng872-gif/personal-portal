@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PERSONAL PORTAL — 個人品牌入口</title>
+  <meta name="description" content="一個簡潔、專業且容易客製化的個人品牌入口網站學生範本。">
+  
+  <!-- 引入 Phosphor Icons 作為極簡圖示 -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  
+  <style>
+    /* ==========================================================================
+       基礎重置與深色視覺系統 (DARK COLOR SYSTEM)
+       ========================================================================== */
+    :root {
+      --bg-main: #050505;
+      --bg-secondary: #0A0A0A;
+      --card-bg: rgba(17, 17, 17, 0.85);
+      --surface-translucent: rgba(17, 17, 17, 0.82);
+      
+      --text-primary: #FFFFFF;
+      --text-secondary: #E5E5E5;
+      --text-muted: #A3A3A3;
+      
+      /* 燈光效果邊框色彩變數 */
+      --border-subtle: rgba(251, 191, 36, 0.25);
+      --border-strong: rgba(251, 191, 36, 0.6);
+      --card-glow: 0 0 20px rgba(251, 191, 36, 0.08), inset 0 0 15px rgba(251, 191, 36, 0.03);
+      --card-hover-glow: 0 0 25px rgba(251, 191, 36, 0.2), inset 0 0 20px rgba(251, 191, 36, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 將全站滑鼠游標改為太陽圖示 */
+    body, a, button, input, textarea, label {
+      cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="%23fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>') 12 12, auto;
+    }
+
+    /* 可點擊元素使用帶手指的太陽指標 */
+    a, button, .tab-btn, .link-card {
+      cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="%23fbbf24" stroke="%23ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>') 12 12, pointer;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(180deg, var(--bg-main) 0%, var(--bg-secondary) 100%);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 流星動態背景 Canvas */
+    #shooting-stars-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+    }
+
+    /* ==========================================================================
+       佈局與元件 (LAYOUT & COMPONENTS)
+       ========================================================================== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 20px rgba(251, 191, 36, 0.05);
+      margin-bottom: 2rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.2);
+    }
+
+    .header-title {
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    .header-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 850px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards (燈光效果邊框) */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--card-glow);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--card-hover-glow);
+    }
+
+    /* Profile Panel */
+    .profile-name-en {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .profile-name-zh {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .profile-meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .meta-item i {
+      font-size: 1.2rem;
+      color: #fbbf24;
+    }
+
+    .profile-quote {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      padding: 0.75rem 0;
+      font-size: 1rem;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .tab-btn.active {
+      color: var(--text-primary);
+      border-bottom-color: #fbbf24;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Social Links (Tab 1) - 燈光卡片特效 */
+    .link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      padding: 1.2rem;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--card-glow);
+      transition: all 0.3s ease;
+    }
+
+    .link-card:hover {
+      background: rgba(251, 191, 36, 0.04);
+      border-color: var(--border-strong);
+      box-shadow: var(--card-hover-glow);
+      transform: translateY(-2px);
+    }
+
+    .link-icon {
+      font-size: 1.8rem;
+      color: #fbbf24;
+      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.4));
+    }
+
+    .link-info {
+      flex: 1;
+    }
+
+    .link-title {
+      font-size: 1.05rem;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+    }
+
+    .link-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Guestbook (Tab 2) */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(5, 5, 5, 0.8);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--border-strong);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25), inset 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #050505;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      width: 100%;
+      font-size: 0.95rem;
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
+      transition: all 0.3s;
+    }
+
+    .btn-submit:hover {
+      background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 100%);
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.6);
+    }
+
+    .guestbook-list {
+      margin-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .guestbook-item {
+      background: rgba(5, 5, 5, 0.8);
+      border: 1px solid var(--border-subtle);
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: var(--card-glow);
+    }
+
+    .guestbook-item-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .guestbook-item-name {
+      font-weight: 600;
+      color: #fbbf24;
+    }
+
+    .guestbook-item-date {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .guestbook-item-text {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+    }
+
+    .btn-delete {
+      color: #f87171;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem;
+      font-size: 0.95rem;
+    }
+
+    /* About Section (Tab 3) */
+    .about-section {
+      margin-bottom: 2rem;
+    }
+
+    .about-heading {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #fbbf24;
+    }
+
+    .about-text {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .about-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .about-meta-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .about-meta-value {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    /* LINE Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      padding: 2rem;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(251, 191, 36, 0.25);
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: #fbbf24;
+    }
+
+    .qr-placeholder {
+      width: 200px;
+      height: 200px;
+      background: rgba(5, 5, 5, 0.8);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      margin: 0 auto 1.5rem auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      overflow: hidden;
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.15);
+    }
+    
+    .qr-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .line-id-display {
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border-strong);
+      padding: 0.8rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: all 0.3s;
+    }
+
+    .btn-outline:hover {
+      background: rgba(251, 191, 36, 0.1);
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 流星動態背景畫布 -->
+  <canvas id="shooting-stars-canvas"></canvas>
+
+  <div class="container">
+    <!-- 頁首 Header -->
+    <header class="header">
+      <div class="header-left">
+        <img id="header-logo" src="" alt="Logo" class="header-logo">
+        <h1 class="header-title">個人數位名片</h1>
+      </div>
+      <div class="header-meta">PERSONAL PORTAL / 2026</div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="main-grid">
+      
+      <!-- 左側：個人資訊面板 -->
+      <aside class="card">
+        <h2 id="profile-name-en" class="profile-name-en"></h2>
+        <h3 id="profile-name-zh" class="profile-name-zh"></h3>
+        
+        <div class="profile-meta-list">
+          <div class="meta-item">
+            <i class="ph ph-map-pin"></i>
+            <span id="profile-location"></span>
+          </div>
+          <div class="meta-item">
+            <i class="ph ph-envelope-simple"></i>
+            <span id="profile-email"></span>
+          </div>
+          <div class="meta-item">
+            <i class="ph ph-info"></i>
+            <span id="profile-bio"></span>
+          </div>
+        </div>
+
+        <div id="profile-quote" class="profile-quote"></div>
+      </aside>
+
+      <!-- 右側：功能分頁 -->
+      <section>
+        <div class="tabs">
+          <button class="tab-btn active" data-target="tab-social">社群連結</button>
+          <button class="tab-btn" data-target="tab-guestbook">留言板</button>
+          <button class="tab-btn" data-target="tab-about">關於我</button>
+        </div>
+
+        <!-- 分頁 1：社群連結 -->
+        <div id="tab-social" class="tab-content active">
+          <div class="link-list">
+            
+            <a id="link-website" href="#" target="_blank" class="link-card">
+              <i class="ph ph-globe link-icon"></i>
+              <div class="link-info">
+                <div class="link-title">個人網站</div>
+                <div class="link-desc">探索更多個人作品與專案。</div>
+              </div>
+            </a>
+
+            <a id="link-instagram" href="#" target="_blank" class="link-card">
+              <i class="ph ph-instagram-logo link-icon"></i>
+              <div class="link-info">
+                <div class="link-title">Instagram</div>
+                <div class="link-desc">分享生活、攝影與創作內容。</div>
+              </div>
+            </a>
+
+            <a id="link-facebook" href="#" target="_blank" class="link-card">
+              <i class="ph ph-facebook-logo link-icon"></i>
+              <div class="link-info">
+                <div class="link-title">Facebook</div>
+                <div class="link-desc">文章、近況與社群分享。</div>
+              </div>
+            </a>
+
+            <a id="link-threads" href="#" target="_blank" class="link-card">
+              <i class="ph ph-at link-icon"></i>
+              <div class="link-info">
+                <div class="link-title">Threads</div>
+                <div class="link-desc">日常想法與社群互動。</div>
+              </div>
+            </a>
+            
+            <a id="link-facetime" href="#" class="link-card">
+              <i class="ph ph-phone-call link-icon"></i>
+              <div class="link-info">
+                <div class="link-title">FaceTime Audio</div>
+                <div class="link-desc">透過 Apple 裝置進行語音聯絡。</div>
+              </div>
+            </a>
+
+            <button onclick="openLineModal()" class="link-card" style="width: 100%; text-align: left;">
+              <i class="ph ph-chat-circle-text link-icon"></i>
+              <div class="link-info">
+                <div class="link-title">LINE</div>
+                <div class="link-desc">透過 LINE 聯絡。</div>
+              </div>
+            </button>
+
+            <a id="link-whatsapp" href="#" target="_blank" class="link-card">
+              <i class="ph ph-whatsapp-logo link-icon"></i>
+              <div class="link-info">
+                <div class="link-title">WhatsApp</div>
+                <div class="link-desc">透過 WhatsApp 聯絡。</div>
+              </div>
+            </a>
+
+            <a id="link-messenger" href="#" target="_blank" class="link-card">
+              <i class="ph ph-messenger-logo link-icon"></i>
+              <div class="link-info">
+                <div class="link-title">Messenger</div>
+                <div class="link-desc">透過 Messenger 聯絡。</div>
+              </div>
+            </a>
+
+          </div>
+        </div>
+
+        <!-- 分頁 2：留言板 -->
+        <div id="tab-guestbook" class="tab-content">
+          <div class="card">
+            <h2 class="about-heading" style="margin-bottom: 1.5rem;">訪客留言板</h2>
+            
+            <div class="form-group">
+              <input type="text" id="gb-name" class="form-input" placeholder="姓名" maxlength="20">
+            </div>
+            <div class="form-group">
+              <textarea id="gb-message" class="form-input" placeholder="留言內容" rows="3" maxlength="150" oninput="updateCharCount()"></textarea>
+              <div id="gb-count" class="char-count">0 / 150</div>
+            </div>
+            <button class="btn-submit" onclick="submitGuestbook()">送出留言</button>
+
+            <div id="guestbook-container" class="guestbook-list">
+              <!-- 留言項目將由 JS 動態生成 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 分頁 3：關於我 -->
+        <div id="tab-about" class="tab-content">
+          <div class="card">
+            
+            <div class="about-section">
+              <h2 class="about-heading">個人簡介 & 設計理念</h2>
+              <div id="about-intro" class="about-text">
+                你好！這是一個個人品牌入口網站範本。<br><br>
+                你可以在這裡介紹自己的背景、專業、設計理念、興趣或個人品牌故事。
+              </div>
+            </div>
+
+            <div class="about-section">
+              <h2 class="about-heading">關於個人 Logo 識別</h2>
+              <div id="about-logo-desc" class="about-text">
+                介紹你的 Logo 如何結合個人姓名、品牌理念、設計風格或象徵元素。
+              </div>
+            </div>
+
+            <div class="about-meta-grid">
+              <div>
+                <div class="about-meta-label">設計風格</div>
+                <div class="about-meta-value">極簡 / 現代 / 個人品牌</div>
+              </div>
+              <div>
+                <div class="about-meta-label">專業領域</div>
+                <div class="about-meta-value" id="about-expertise">請輸入你的專業領域</div>
+              </div>
+              <div>
+                <div class="about-meta-label">合作方式</div>
+                <div class="about-meta-value">Email / Social Media</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- LINE Modal 視窗 -->
+  <div id="line-modal" class="modal-overlay">
+    <div class="modal-content">
+      <h3 class="modal-title">加入 LINE 好友</h3>
+      
+      <div class="qr-placeholder">
+        <img id="modal-qr-code" src="" alt="LINE QR Code" style="display: none;">
+        <span id="modal-qr-fallback">QR Code 圖片未設定</span>
+      </div>
+      
+      <div id="modal-line-id" class="line-id-display"></div>
+      
+      <div class="modal-actions">
+        <button class="btn-submit" id="btn-copy-line" onclick="copyLineId()">複製 ID</button>
+        <button class="btn-outline" onclick="closeLineModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       學生的設定區塊 (STUDENT CONFIGURATION)
+       ========================================================================== */
+    const STUDENT_CONFIG = {
+      name: "Ken",
+      chineseName: "曾柏愷",
+      brand: "",
+      location: "台中，台灣",
+      email: "baikaiceng872@gmail.com",
+      
+      // 社群平台連結
+      website: "https://example.com",
+      instagram: "https://www.instagram.com/kx1ride?dlrf=MjQyMWtwOGh6OGNo&utm_source=qr",
+      facebook: "https://www.facebook.com/share/1C9vB3GyjT/?mibextid=wwXIfr",
+      threads: "https://www.threads.com/@kx1ride?igshid=NTc4MTIwNjQ2YQ%3D%3D",
+      whatsapp: "https://wa.me/YOUR_PHONE_NUMBER",
+      messenger: "https://www.facebook.com/share/1C9vB3GyjT/?mibextid=wwXIfr",
+      facetime: "facetime-audio://YOUR_PHONE_OR_EMAIL",
+      
+      // LINE 專屬設定
+      lineId: "0972415260yyyy",
+      
+      // 圖片設定
+      logo: "https://cdn.imagetourls.com/uploads/tyImg/S0fuWyq1.png",
+      lineQrCode: "https://cdn.imagetourls.com/uploads/tyImg/zzDA6tIy.jpg",
+      
+      // 文字內容
+      bio: "請在這裡輸入你的個人簡介、專業背景與品牌理念。",
+      quote: "「人心中仍須保有混沌，才能誕生一顆會跳舞的星。」\n— Nietzsche",
+      expertise: "請輸入你的專業領域"
+    };
+
+    /* ==========================================================================
+       流星動態背景特效 (Shooting Stars Animation)
+       ========================================================================== */
+    const canvas = document.getElementById('shooting-stars-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class ShootingStar {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height * 0.5;
+        this.length = Math.random() * 80 + 40;
+        this.speed = Math.random() * 6 + 4;
+        this.angle = Math.PI / 4;
+        this.opacity = Math.random() * 0.7 + 0.3;
+        this.active = false;
+        this.timer = Math.random() * 150;
+      }
+
+      update() {
+        if (this.timer > 0) {
+          this.timer--;
+          return;
+        }
+        this.active = true;
+        this.x += this.speed * Math.cos(this.angle);
+        this.y += this.speed * Math.sin(this.angle);
+        this.opacity -= 0.01;
+
+        if (this.opacity <= 0 || this.x > canvas.width || this.y > canvas.height) {
+          this.reset();
+        }
+      }
+
+      draw() {
+        if (!this.active || this.timer > 0) return;
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${this.opacity})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(
+          this.x - this.length * Math.cos(this.angle),
+          this.y - this.length * Math.sin(this.angle)
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    const stars = Array.from({ length: 50 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 1.5,
+      alpha: Math.random() * 0.5 + 0.1
+    }));
+
+    const shootingStars = Array.from({ length: 4 }, () => new ShootingStar());
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      stars.forEach(s => {
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.fillRect(s.x, s.y, s.size, s.size);
+      });
+
+      shootingStars.forEach(star => {
+        star.update();
+        star.draw();
+      });
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+
+    /* ==========================================================================
+       系統邏輯 (SYSTEM LOGIC)
+       ========================================================================== */
+
+    function initProfileData() {
+      document.getElementById('profile-name-en').textContent = STUDENT_CONFIG.name;
+      document.getElementById('profile-name-zh').textContent = STUDENT_CONFIG.chineseName;
+      document.getElementById('profile-location').textContent = STUDENT_CONFIG.location;
+      document.getElementById('profile-email').textContent = STUDENT_CONFIG.email;
+      document.getElementById('profile-bio').textContent = STUDENT_CONFIG.bio;
+      document.getElementById('profile-quote').innerText = STUDENT_CONFIG.quote;
+      document.getElementById('about-expertise').textContent = STUDENT_CONFIG.expertise;
+
+      const logoImg = document.getElementById('header-logo');
+      if(STUDENT_CONFIG.logo) {
+        logoImg.src = STUDENT_CONFIG.logo;
+      } else {
+        logoImg.style.display = 'none';
+      }
+
+      document.getElementById('link-website').href = STUDENT_CONFIG.website;
+      document.getElementById('link-instagram').href = STUDENT_CONFIG.instagram;
+      document.getElementById('link-facebook').href = STUDENT_CONFIG.facebook;
+      document.getElementById('link-threads').href = STUDENT_CONFIG.threads;
+      document.getElementById('link-facetime').href = STUDENT_CONFIG.facetime;
+      document.getElementById('link-whatsapp').href = STUDENT_CONFIG.whatsapp;
+      document.getElementById('link-messenger').href = STUDENT_CONFIG.messenger;
+
+      document.getElementById('modal-line-id').textContent = STUDENT_CONFIG.lineId;
+      const qrImg = document.getElementById('modal-qr-code');
+      const qrFallback = document.getElementById('modal-qr-fallback');
+      if(STUDENT_CONFIG.lineQrCode) {
+        qrImg.src = STUDENT_CONFIG.lineQrCode;
+        qrImg.style.display = 'block';
+        qrFallback.style.display = 'none';
+      }
+    }
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabContents.forEach(c => c.classList.remove('active'));
+        
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-target');
+        document.getElementById(targetId).classList.add('active');
+      });
+    });
+
+    function openLineModal() {
+      document.getElementById('line-modal').classList.add('active');
+      document.getElementById('btn-copy-line').textContent = '複製 ID';
+    }
+
+    function closeLineModal() {
+      document.getElementById('line-modal').classList.remove('active');
+    }
+
+    function copyLineId() {
+      navigator.clipboard.writeText(STUDENT_CONFIG.lineId).then(() => {
+        const btn = document.getElementById('btn-copy-line');
+        btn.textContent = '已複製';
+      });
+    }
+
+    document.getElementById('line-modal').addEventListener('click', (e) => {
+      if(e.target.id === 'line-modal') closeLineModal();
+    });
+
+    const STORAGE_KEY = 'student_portal_guestbook';
+
+    function updateCharCount() {
+      const msgInput = document.getElementById('gb-message');
+      const countDisplay = document.getElementById('gb-count');
+      countDisplay.textContent = `${msgInput.value.length} / 150`;
+    }
+
+    function loadGuestbook() {
+      const container = document.getElementById('guestbook-container');
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      let messages = [];
+      
+      if(savedData) {
+        messages = JSON.parse(savedData);
+      }
+
+      if(messages.length === 0) {
+        container.innerHTML = `<div class="empty-state">目前還沒有留言。</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      messages.slice().reverse().forEach((msg, index) => {
+        const realIndex = messages.length - 1 - index;
+        
+        const div = document.createElement('div');
+        div.className = 'guestbook-item';
+        div.innerHTML = `
+          <div class="guestbook-item-header">
+            <span class="guestbook-item-name">${escapeHTML(msg.name)}</span>
+            <span class="guestbook-item-date">${msg.date}</span>
+          </div>
+          <div class="guestbook-item-text">${escapeHTML(msg.message)}</div>
+          <button class="btn-delete" onclick="deleteMessage(${realIndex})">刪除</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function submitGuestbook() {
+      const nameInput = document.getElementById('gb-name');
+      const msgInput = document.getElementById('gb-message');
+      
+      const name = nameInput.value.trim();
+      const message = msgInput.value.trim();
+
+      if(!name || !message) {
+        alert("請輸入姓名與留言內容。");
+        return;
+      }
+
+      const now = new Date();
+      const dateString = `${now.getFullYear()}/${(now.getMonth()+1).toString().padStart(2, '0')}/${now.getDate().toString().padStart(2, '0')} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+      const newMessage = { name, message, date: dateString };
+      
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      let messages = savedData ? JSON.parse(savedData) : [];
+      
+      messages.push(newMessage);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+      
+      nameInput.value = '';
+      msgInput.value = '';
+      updateCharCount();
+      loadGuestbook();
+    }
+
+    function deleteMessage(index) {
+      if(confirm('確定要刪除這則留言嗎？')) {
+        const savedData = localStorage.getItem(STORAGE_KEY);
+        if(savedData) {
+          let messages = JSON.parse(savedData);
+          messages.splice(index, 1);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+          loadGuestbook();
+        }
+      }
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            "'": '&#39;',
+            '"': '&quot;'
+        }[tag] || tag)
+      );
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initProfileData();
+      loadGuestbook();
+    });
+
+  </script>
+</body>
+</html>
